@@ -1,0 +1,323 @@
+.statement-container {
+    padding: 0 0 20px;
+}
+
+/* ===== Filtros ===== */
+.filters-card {
+    margin-bottom: 16px;
+    padding: 10px 20px;
+}
+
+.filters-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.client-field {
+    width: 280px;
+}
+
+.date-field {
+    width: 260px;
+}
+
+.quick-dates {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+}
+
+.filters-row > button {
+    margin-bottom: 20px;
+}
+
+.spacer {
+    flex: 1;
+}
+
+.chips-row {
+    display: flex;
+}
+
+.header-chips-group {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--hover-color);
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.header-chips {
+    display: flex;
+}
+
+mat-divider[vertical] {
+    height: 20px;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+::ng-deep .header-chips .mat-mdc-chip-set {
+    display: flex;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+}
+
+::ng-deep .header-chips .mat-mdc-standard-chip {
+    min-height: 22px !important;
+    border-radius: 11px !important;
+    padding: 0 8px !important;
+    font-size: 10px !important;
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+::ng-deep .header-chips .mat-mdc-chip-option.mat-mdc-chip-selected .mat-mdc-chip-background {
+    background-color: #3f51b5 !important;
+}
+
+::ng-deep .header-chips .chip-success.mat-mdc-chip-selected .mat-mdc-chip-background {
+    background-color: #4caf50 !important;
+}
+
+::ng-deep .header-chips .chip-warn.mat-mdc-chip-selected .mat-mdc-chip-background {
+    background-color: #ff9800 !important;
+}
+
+/* ===== Resumen ===== */
+.summary-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.summary-box {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--brand-color);
+}
+
+.summary-box.paid {
+    border-left-color: #10b981;
+}
+
+.summary-box.balance {
+    border-left-color: #f59e0b;
+}
+
+.summary-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.summary-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.summary-box.paid .summary-value {
+    color: #10b981;
+}
+
+.summary-box.balance .summary-value {
+    color: #f59e0b;
+}
+
+/* ===== Tabla de estado de cuenta ===== */
+.table-container {
+    max-height: calc(100vh - 380px);
+    min-height: 300px;
+    overflow: auto;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.statement-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.statement-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-card);
+    text-align: left;
+    font-weight: 700;
+    padding: 12px 10px;
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.statement-table td {
+    padding: 8px 10px;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.statement-table .num {
+    text-align: right;
+}
+
+/* Separador punteado entre la venta y sus pagos (como en el Excel) */
+.statement-table .pay-start {
+    border-left: 2px dashed var(--border-color);
+}
+
+/* Línea delgada entre ventas del mismo cliente */
+.statement-table tr.sale-start td {
+    border-top: 1px solid var(--border-color);
+}
+
+.client-cell {
+    font-weight: 700;
+    color: var(--brand-color);
+    min-width: 160px;
+    white-space: normal !important;
+}
+
+.folio-cell {
+    font-weight: 600;
+}
+
+.folio-cell.has-services {
+    cursor: help;
+    text-decoration: underline dotted var(--text-muted);
+    text-underline-offset: 3px;
+}
+
+.balance-cell {
+    font-weight: 700;
+    color: #f59e0b;
+}
+
+.balance-cell.zero {
+    color: #10b981;
+}
+
+.muted {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.no-payments {
+    font-style: italic;
+}
+
+/* Subtotal de pagos con línea superior */
+.payments-subtotal td {
+    padding-top: 2px;
+}
+
+.subtotal-amount {
+    display: inline-block;
+    min-width: 100px;
+    padding-top: 4px;
+    border-top: 2px solid var(--text-main);
+    font-weight: 700;
+}
+
+/* Total por cliente y separación gruesa entre clientes */
+.client-total-row td {
+    font-weight: 700;
+    background: var(--hover-color);
+    border-bottom: 3px solid var(--text-main);
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+/* Etiquetas */
+.status-badge,
+.type-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.type-badge {
+    background: rgba(25, 118, 210, 0.12);
+    color: #1976d2;
+}
+
+.type-badge.invoice {
+    background: rgba(123, 31, 162, 0.12);
+    color: #7b1fa2;
+}
+
+.status-paid {
+    background: rgba(46, 125, 50, 0.15);
+    color: #2e7d32;
+}
+
+.status-partial {
+    background: rgba(2, 136, 209, 0.15);
+    color: #0277bd;
+}
+
+.status-pending {
+    background: rgba(239, 108, 0, 0.15);
+    color: #ef6c00;
+}
+
+.empty-message {
+    padding: 30px;
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+@media (max-width: 900px) {
+    .filters-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .client-field,
+    .date-field {
+        width: 100%;
+    }
+
+    .spacer {
+        display: none;
+    }
+
+    .header-chips-group {
+        overflow-x: auto;
+        display: block;
+        white-space: nowrap;
+    }
+
+    .header-chips {
+        display: inline-flex;
+    }
+
+    .table-container {
+        max-height: none;
+    }
+
+    .statement-table {
+        min-width: 1000px;
+    }
+}
+

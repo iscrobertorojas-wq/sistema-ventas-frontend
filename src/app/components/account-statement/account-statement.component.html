@@ -1,0 +1,188 @@
+<mat-card class="header-card-global">
+    <mat-card-header>
+        <mat-card-title>
+            <mat-icon>account_balance_wallet</mat-icon>
+            Estado de Cuenta
+        </mat-card-title>
+        <mat-card-subtitle>
+            Mostrando ventas {{activeFilterLabel}}{{ selectedClient ? ' de ' + selectedClient.name : '' }}
+        </mat-card-subtitle>
+    </mat-card-header>
+</mat-card>
+
+<div class="statement-container">
+
+    <!-- Filtros -->
+    <mat-card class="filters-card">
+        <mat-card-content>
+            <div class="filters-row">
+                <mat-form-field appearance="outline" class="client-field">
+                    <mat-label>Cliente</mat-label>
+                    <input type="text" matInput [(ngModel)]="clientSearchTerm" (ngModelChange)="onClientSearch()"
+                        [matAutocomplete]="autoClient" placeholder="Todos los clientes">
+                    <mat-autocomplete #autoClient="matAutocomplete" (optionSelected)="selectClient($event)">
+                        <mat-option *ngFor="let c of filteredClients" [value]="c">{{c.name}}</mat-option>
+                    </mat-autocomplete>
+                    <button mat-icon-button matSuffix *ngIf="clientSearchTerm" (click)="clearClient()" matTooltip="Todos los clientes">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="date-field">
+                    <mat-label>Rango de Fechas (venta)</mat-label>
+                    <mat-date-range-input [rangePicker]="picker">
+                        <input matStartDate [(ngModel)]="startDate" placeholder="Inicio">
+                        <input matEndDate [(ngModel)]="endDate" (dateChange)="applyDateFilters()" placeholder="Fin">
+                    </mat-date-range-input>
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-date-range-picker #picker></mat-date-range-picker>
+                </mat-form-field>
+
+                <div class="quick-dates">
+                    <button mat-stroked-button (click)="filterThisWeek()">Esta Semana</button>
+                    <button mat-stroked-button (click)="filterThisMonth()">Este Mes</button>
+                    <button mat-stroked-button (click)="filterThisYear()">Este Año</button>
+                </div>
+
+                <div class="spacer"></div>
+
+                <button mat-flat-button color="warn" (click)="clearFilters()">
+                    <mat-icon>filter_alt_off</mat-icon> Limpiar Filtros
+                </button>
+            </div>
+
+            <div class="chips-row">
+                <div class="header-chips-group">
+                    <mat-chip-listbox [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()" class="header-chips">
+                        <mat-chip-option value="Pagado" class="chip-success">Pagado</mat-chip-option>
+                        <mat-chip-option value="Pendiente" class="chip-warn">Pendiente</mat-chip-option>
+                    </mat-chip-listbox>
+
+                    <mat-divider [vertical]="true"></mat-divider>
+
+                    <mat-chip-listbox [(ngModel)]="methodFilter" (ngModelChange)="applyFilters()" class="header-chips">
+                        <mat-chip-option value="Efectivo">Efectivo</mat-chip-option>
+                        <mat-chip-option value="Cheque">Cheque</mat-chip-option>
+                        <mat-chip-option value="Transferencia">Transf.</mat-chip-option>
+                    </mat-chip-listbox>
+
+                    <mat-divider [vertical]="true"></mat-divider>
+
+                    <mat-chip-listbox [(ngModel)]="accountFilter" (ngModelChange)="applyFilters()" class="header-chips">
+                        <mat-chip-option value="Rober BBVA">Rober BBVA</mat-chip-option>
+                        <mat-chip-option value="Jess BBVA">Jess BBVA</mat-chip-option>
+                    </mat-chip-listbox>
+                </div>
+            </div>
+        </mat-card-content>
+    </mat-card>
+
+    <!-- Resumen -->
+    <div class="summary-row">
+        <div class="summary-box">
+            <span class="summary-label">Ventas</span>
+            <span class="summary-value">{{summary.sales}}</span>
+        </div>
+        <div class="summary-box">
+            <span class="summary-label">Total vendido</span>
+            <span class="summary-value">{{summary.total | currency}}</span>
+        </div>
+        <div class="summary-box paid">
+            <span class="summary-label">Total pagado</span>
+            <span class="summary-value">{{summary.paid | currency}}</span>
+        </div>
+        <div class="summary-box balance">
+            <span class="summary-label">Saldo pendiente</span>
+            <span class="summary-value">{{summary.balance | currency}}</span>
+        </div>
+        <div class="spacer"></div>
+        <button mat-raised-button color="accent" (click)="exportToExcel()" [disabled]="groups.length === 0">
+            <mat-icon>download</mat-icon> Exportar a Excel
+        </button>
+    </div>
+
+    <!-- Estado de cuenta -->
+    <mat-card class="table-card">
+        <div class="table-container">
+            <table class="statement-table">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Folio Venta</th>
+                        <th>Tipo</th>
+                        <th>Fecha Venta</th>
+                        <th class="num">Total</th>
+                        <th class="num">Saldo</th>
+                        <th>Estatus</th>
+                        <th class="num pay-start">Monto Pago</th>
+                        <th>Fecha Pago</th>
+                        <th>Método / Cuenta</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <ng-container *ngFor="let g of groups">
+                        <ng-container *ngFor="let s of g.sales; let si = index">
+                            <!-- Primera fila de la venta -->
+                            <tr [class.sale-start]="si > 0">
+                                <td *ngIf="si === 0" class="client-cell" [attr.rowspan]="g.rowSpan">{{g.client_name}}</td>
+                                <td [attr.rowspan]="s.rowSpan" class="folio-cell" [class.has-services]="!!s.services"
+                                    [matTooltip]="s.services || 'Sin descripción de servicio'"
+                                    matTooltipPosition="above">{{s.folio}}</td>
+                                <td [attr.rowspan]="s.rowSpan">
+                                    <span class="type-badge" [class.invoice]="s.type === 'Factura'">{{s.type}}</span>
+                                </td>
+                                <td [attr.rowspan]="s.rowSpan">{{s.date | date:'dd/MM/yyyy'}}</td>
+                                <td [attr.rowspan]="s.rowSpan" class="num">{{s.total | currency}}</td>
+                                <td [attr.rowspan]="s.rowSpan" class="num balance-cell" [class.zero]="s.balance <= 0.01">{{s.balance | currency}}</td>
+                                <td [attr.rowspan]="s.rowSpan">
+                                    <span class="status-badge" [ngClass]="statusClass(s.status)">{{s.status}}</span>
+                                </td>
+
+                                <ng-container *ngIf="s.payments.length > 0; else noPayments">
+                                    <td class="num pay-start">{{s.payments[0].amount | currency}}</td>
+                                    <td>{{s.payments[0].date | date:'dd/MM/yyyy'}}</td>
+                                    <td class="muted">{{paymentDetail(s.payments[0])}}</td>
+                                </ng-container>
+                                <ng-template #noPayments>
+                                    <td class="pay-start muted no-payments" colspan="3">Sin pagos registrados</td>
+                                </ng-template>
+                            </tr>
+
+                            <!-- Pagos adicionales -->
+                            <tr *ngFor="let p of s.payments.slice(1)">
+                                <td class="num pay-start">{{p.amount | currency}}</td>
+                                <td>{{p.date | date:'dd/MM/yyyy'}}</td>
+                                <td class="muted">{{paymentDetail(p)}}</td>
+                            </tr>
+
+                            <!-- Subtotal de pagos (solo si hay más de uno) -->
+                            <tr *ngIf="s.payments.length > 1" class="payments-subtotal">
+                                <td class="num pay-start"><span class="subtotal-amount">{{s.paid | currency}}</span></td>
+                                <td colspan="2" class="muted">Total pagado</td>
+                            </tr>
+                        </ng-container>
+
+                        <!-- Total por cliente -->
+                        <tr class="client-total-row">
+                            <td></td>
+                            <td colspan="3">Total {{g.client_name}} ({{g.sales.length}} {{g.sales.length === 1 ? 'venta' : 'ventas'}})</td>
+                            <td class="num">{{g.total | currency}}</td>
+                            <td class="num balance-cell" [class.zero]="g.balance <= 0.01">{{g.balance | currency}}</td>
+                            <td></td>
+                            <td class="num pay-start">{{g.paid | currency}}</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+            </table>
+
+            <div class="empty-message" *ngIf="!isLoading && groups.length === 0">
+                No hay ventas que coincidan con los filtros seleccionados.
+            </div>
+            <div class="empty-message" *ngIf="isLoading">
+                Cargando estado de cuenta...
+            </div>
+        </div>
+    </mat-card>
+</div>
+
